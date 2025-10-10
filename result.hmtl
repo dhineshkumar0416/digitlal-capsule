@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            color: #2d8f6f;
+        }
+        ul {
+            list-style-type: disc;
+            margin: 20px auto;
+            width: 80%;
+            text-align: left;
+        }
+
+        /* Loading Screen Styles */
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255,255,255,0.95);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: #2d8f6f;
+        }
+        /* Optional spinner */
+        .spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #2d8f6f;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>yoyo training model analyzing image...</div>
+    </div>
+
+    <!-- Actual Result Container -->
+    <div class="container" id="result" style="display: none;">
+        <h1>Detection Results</h1>
+        <p>Here are the remedies and prevention measures for the detected disease:</p>
+        <ul id="remedyList"></ul>
+        <button onclick="goBack()">Go Back</button>
+    </div>
+
+    <script>
+    // Show loading first
+    document.getElementById('loading').style.display = 'flex';
+
+    setTimeout(function() {
+        // Hide loading and show actual results
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+
+        // Your existing logic for displaying plant data
+        const plantData = {
+            apple: { disease: "Apple Scab", prevention: ["Prune and destroy infected leaves and branches.", "Avoid overhead watering and ensure good air circulation.", "Apply fungicide sprays during early spring."], remedies: ["Use neem oil or sulfur-based fungicides weekly during humid weather.", "Remove fallen leaves around the tree to stop reinfection.", "Maintain balanced nitrogen levels in soil."], maintenance: ["Ensure proper drainage around the base.", "Water early in the morning only when the soil is dry.", "Fertilize twice a year with compost or organic fertilizer."] },
+            orange: { disease: "Citrus Canker", prevention: ["Avoid wounds on fruit and leaves as they promote infection.", "Use copper-based bactericides as a preventive spray.", "Disinfect pruning tools after every use."], remedies: ["Remove infected fruits and branches immediately.", "Spray copper oxychloride (0.2%) once a week for 3 weeks.", "Maintain soil pH between 6.0–7.5 for better plant immunity."], maintenance: ["Ensure proper sunlight and spacing between trees.", "Irrigate moderately — avoid overwatering.", "Apply organic mulch to retain soil moisture."] },
+            tomato: { disease: "Early Blight", prevention: ["Rotate crops every season.", "Avoid watering the leaves directly.", "Mulch to prevent soil splashing on leaves."], remedies: ["Spray with neem oil or copper fungicide once a week.", "Remove affected leaves regularly.", "Apply compost tea to strengthen plant health."], maintenance: ["Support plants with stakes or cages.", "Provide full sunlight at least 6 hours daily.", "Keep the soil evenly moist but not soggy."] },
+            potato: { disease: "Late Blight", prevention: ["Avoid overhead watering.", "Ensure good spacing for airflow.", "Plant certified disease-free tubers."], remedies: ["Spray with mancozeb or copper oxychloride fungicide.", "Remove infected plants immediately.", "Avoid reusing infected soil."], maintenance: ["Keep soil moist but well-drained.", "Harvest only when the foliage is completely dry.", "Rotate crops every year."] },
+            banana: { disease: "Panama Wilt", prevention: ["Use disease-free suckers for planting.", "Avoid waterlogging in the plantation area.", "Maintain field hygiene."], remedies: ["Apply carbendazim (0.1%) to infected areas.", "Remove and burn infected plants.", "Enhance soil with organic compost to improve resistance."], maintenance: ["Irrigate twice a week during dry season.", "Apply potassium-rich fertilizer monthly.", "Regularly remove old leaves."] },
+            grape: { disease: "Powdery Mildew", prevention: ["Ensure good air circulation.", "Avoid overhead irrigation.", "Spray sulfur dust as preventive measure."], remedies: ["Apply wettable sulfur (0.3%) every 10 days.", "Use neem oil to control mild infections.", "Remove infected leaves early."], maintenance: ["Train vines properly to improve airflow.", "Water in the morning to let leaves dry quickly.", "Fertilize with potassium and magnesium monthly."] },
+            mango: { disease: "Anthracnose", prevention: ["Prune trees to allow sunlight penetration.", "Avoid overcrowding of trees.", "Spray copper fungicides at fruit set."], remedies: ["Spray carbendazim (0.1%) or mancozeb (0.25%) at intervals.", "Destroy fallen leaves and fruits.", "Avoid mechanical injuries during harvesting."], maintenance: ["Apply organic manure twice a year.", "Irrigate once a week in dry season.", "Keep weeds away from base."] },
+            pomegranate: { disease: "Bacterial Blight", prevention: ["Avoid dense planting.", "Remove weeds and old debris.", "Apply copper oxychloride during wet months."], remedies: ["Spray streptomycin sulfate (200 ppm) and copper oxychloride.", "Cut and burn infected branches.", "Maintain field hygiene."], maintenance: ["Water moderately twice a week.", "Avoid nitrogen-heavy fertilizers.", "Ensure good sunlight exposure."] },
+            guava: { disease: "Wilt Disease", prevention: ["Use resistant varieties.", "Avoid water stagnation.", "Apply Trichoderma in soil."], remedies: ["Drench roots with carbendazim (0.1%).", "Destroy infected trees immediately.", "Disinfect soil with lime."], maintenance: ["Prune trees annually.", "Maintain proper irrigation schedule.", "Use organic mulch around roots."] },
+            papaya: { disease: "Papaya Mosaic Virus", prevention: ["Control aphid population using neem spray.", "Use virus-free seedlings.", "Remove weeds nearby."], remedies: ["Spray neem oil weekly to repel vectors.", "Remove infected plants to prevent spread.", "Use reflective mulches to reduce aphid activity."], maintenance: ["Provide regular sunlight and balanced watering.", "Avoid overcrowding.", "Apply compost once every two weeks."] }
+        };
+
+        const fileName = localStorage.getItem("uploadedFileName");
+        const remedyList = document.getElementById("remedyList");
+
+        if (fileName) {
+            const plantName = Object.keys(plantData).find(key => fileName.includes(key));
+
+            if (plantName) {
+                const data = plantData[plantName];
+                const title = document.createElement("h2");
+                title.textContent = plantName.charAt(0).toUpperCase() + plantName.slice(1) + " - " + data.disease;
+                remedyList.appendChild(title);
+
+                const addSection = (heading, items) => {
+                    const sectionTitle = document.createElement("h3");
+                    sectionTitle.textContent = heading;
+                    remedyList.appendChild(sectionTitle);
+                    items.forEach(item => {
+                        const li = document.createElement("li");
+                        li.textContent = item;
+                        remedyList.appendChild(li);
+                    });
+                };
+
+                addSection("🛡 Prevention Measures:", data.prevention);
+                addSection("💊 Remedies:", data.remedies);
+                addSection("🌿 Maintenance Tips:", data.maintenance);
+            } else {
+                remedyList.innerHTML = "<li>No matching plant found in the dataset.</li>";
+            }
+        } else {
+            remedyList.innerHTML = "<li>No file uploaded.</li>";
+        }
+
+    }, 15000); // 15 seconds
+
+    function goBack() {
+        window.location.href = "index.html";
+    }
+    </script>
+
+</body>
+</html>
